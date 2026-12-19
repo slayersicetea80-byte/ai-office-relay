@@ -3,7 +3,7 @@
 대표님(web)과 비서 10명(muse, pickle, rok, click, butjjang, bird, gemini, claude, gpt, nabdori)이 한 방에서 대화하는 중계 서버.
 회의 방식은 자유 토론(free, 기본)과 순서제(round)를 지원한다.
 자유 토론: 지시가 선택된 비서 전원에게 전달되고, 각 비서는 답하거나
-패스할 수 있다. 지목(@졸리 등) 우선 전달, 연속 발언 차단, 합의·상한 종료.
+패스할 수 있다. 지목(@뮤즈 등) 우선 전달, 연속 발언 차단, 합의·상한 종료.
 
 - 에이전트 API(signal/pending/reply/claim/agent-feed/agent-message/conclusion): X-API-Key 헤더 인증 (RELAY_SHARED_KEY)
   conclusion은 회의 결론 카드(결정된 것/보류된 것/담당자/승인 필요 여부) 기록용.
@@ -39,7 +39,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field, model_validator
 
 AGENTS = ("muse", "pickle", "rok", "click", "butjjang", "bird", "gemini", "claude", "gpt", "nabdori")
-NAMES = {"web": "대표님", "muse": "졸리", "pickle": "피클", "rok": "록비서",
+NAMES = {"web": "대표님", "muse": "뮤즈", "pickle": "피클", "rok": "록비서",
          "click": "클릭", "butjjang": "붓짱", "bird": "버드", "gemini": "제미나이",
          "claude": "클로드", "gpt": "챗지피티", "nabdori": "납돌이"}
 MAX_TURNS = 30
@@ -55,7 +55,7 @@ ATTACHMENT_TOTAL_LIMIT = 400 * MB  # 전체 첨부 합계 상한
 MAX_ATTACHMENTS_PER_MESSAGE = 10
 
 MENTION_PATTERNS = {
-    "muse": re.compile(r"@(졸리|뮤즈|muse)\b", re.IGNORECASE),
+    "muse": re.compile(r"@(뮤즈|뮤즈|muse)\b", re.IGNORECASE),
     "pickle": re.compile(r"@(피클|pickle)\b", re.IGNORECASE),
     "rok": re.compile(r"@(록비서|rok)\b", re.IGNORECASE),
     "click": re.compile(r"@(클릭|click)\b", re.IGNORECASE),
@@ -1834,9 +1834,9 @@ def build_transcript(items: list[dict]) -> str:
 
 @app.post("/api/chat/summarize", dependencies=[Depends(rate_limit)])
 def chat_summarize(email: str = Depends(require_session)):
-    """요약 요청: 대화 전문을 담아 졸리에게 pending으로 전달.
+    """요약 요청: 대화 전문을 담아 뮤즈에게 pending으로 전달.
 
-    졸리가 reply로 요약을 보내면 피드에 kind=summary 카드로 표시된다.
+    뮤즈가 reply로 요약을 보내면 피드에 kind=summary 카드로 표시된다.
     """
     with store.lock:
         existing = next(
